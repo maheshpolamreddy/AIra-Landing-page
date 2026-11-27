@@ -123,7 +123,7 @@ export function AssistantPanel({
       )}
     >
       <span id={titleId} className="sr-only">
-        AIra Assistant
+        AIrax Assistant
       </span>
       <AssistantHeader
         status={

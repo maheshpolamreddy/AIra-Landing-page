@@ -82,8 +82,13 @@ export function portalHrefForIntent(
 }
 
 export const BRAND = {
-  /** Product / logo wordmark — keep short; do not replace with legal entity name. */
-  name: 'Aɪra',
+  /**
+   * Product / logo wordmark — keep short; do not replace with legal entity name.
+   * Visual form preserves stylized “ɪ” and ends with rebrand lowercase “x”.
+   */
+  name: 'Aɪrax',
+  /** ASCII product name for titles / SEO / plain-text contexts. */
+  nameAscii: 'AIrax',
   /**
    * Registered company name for Terms, Privacy, Cookies, and copyright notices.
    * Never use this in the logo or primary brand mark.
@@ -93,10 +98,11 @@ export const BRAND = {
   /**
    * Official brand mark for UI logos (header, footer, launcher).
    * Prefer transparent PNG under /logos; fall back to existing brand icon.
+   * Filename retained for URL stability.
    */
   iconSrc: '/logos/aira-brand-icon.png',
   /** Primary landing hero visual */
-  heroSrc: '/images/hero_branded_final.png',
+  heroSrc: '/images/hero_students_airax_v3.png',
   /** Auth marketing panel visual */
   authVisualSrc: '/images/auth_student_enhanced.png',
   faviconIco: '/favicon.ico',

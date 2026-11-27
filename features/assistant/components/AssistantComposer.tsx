@@ -59,7 +59,7 @@ export function AssistantComposer({
         ? 'Stop listening'
         : micState === 'error'
           ? 'Microphone error — try again'
-          : 'Speak to AIra'
+          : 'Speak to AIrax'
 
   return (
     <form
@@ -73,7 +73,7 @@ export function AssistantComposer({
         )}
       >
         <label className="sr-only" htmlFor="aira-assistant-input">
-          Message AIra Assistant
+          Message AIrax Assistant
         </label>
         <textarea
           id="aira-assistant-input"
@@ -83,7 +83,7 @@ export function AssistantComposer({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
           disabled={disabled || micListening}
-          placeholder={micListening ? 'Listening…' : 'Ask about AIra…'}
+          placeholder={micListening ? 'Listening…' : 'Ask about AIrax…'}
           className="max-h-[120px] min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-[13px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-50"
         />
         {showMic ? (

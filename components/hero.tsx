@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { BookOpen, Trophy, Headphones, type LucideIcon } from 'lucide-react'
 import { CTAS, HERO_TRUST, BRAND } from '@/lib/site'
 import { AuthEntryLink } from '@/components/auth-entry-link'
+import { BrandWordmark } from '@/components/brand'
 
 /**
  * Elite-matched hero fold (height / stage mins) + soft radial vignette image
@@ -105,9 +106,7 @@ export function Hero() {
               id="hero-heading"
               className="text-balance font-bold tracking-tight"
             >
-              <span className="gradient-text block text-4xl sm:text-5xl md:text-4xl lg:text-[4rem] lg:leading-[1.05]">
-                {BRAND.name}
-              </span>
+              <BrandWordmark className="block text-4xl sm:text-5xl md:text-4xl lg:text-[4rem] lg:leading-[1.05]" />
               <span className="mt-3 block text-xl font-semibold text-foreground sm:text-2xl md:text-3xl md:leading-tight">
                 The AI tutor that turns effort into results
               </span>
@@ -132,29 +131,20 @@ export function Hero() {
           </p>
         </div>
 
-        {/* Elite stage: soft glow + radial vignette (not a hard photo card) */}
+        {/* Hero cutout — transparent PNG sits flush on the page wash */}
         <div
           className="hero-stage relative flex min-h-[280px] items-center justify-center sm:min-h-[400px] md:min-h-[480px]"
           style={{ animation: 'fade-up 0.7s ease 0.12s both' }}
         >
-          <div
-            className="pointer-events-none absolute inset-[8%] -z-10 rounded-full"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgb(29 78 216 / 0.14) 0%, rgb(15 118 110 / 0.08) 45%, transparent 70%)',
-              filter: 'blur(28px)',
-            }}
-            aria-hidden
-          />
-          <div className="relative w-full max-w-[220px] sm:max-w-sm md:max-w-md">
+          <div className="relative w-full max-w-[240px] sm:max-w-sm md:max-w-md">
             <Image
               src={BRAND.heroSrc}
-              alt="Two students in Aɪra branded shirts — a girl with a laptop and a boy with a school bag"
-              width={640}
-              height={640}
+              alt="Two students in Aɪrax branded blazers sharing a laptop"
+              width={819}
+              height={819}
               priority
-              sizes="(max-width: 640px) 220px, (max-width: 768px) 384px, 448px"
-              className="hero-elite-img h-auto w-full select-none object-contain object-top"
+              sizes="(max-width: 640px) 240px, (max-width: 768px) 384px, 448px"
+              className="hero-elite-img h-auto w-full select-none bg-transparent object-contain object-center"
             />
           </div>
 

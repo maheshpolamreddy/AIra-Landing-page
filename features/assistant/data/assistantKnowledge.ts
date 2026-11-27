@@ -1,14 +1,14 @@
 /**
- * Maintainable product facts for AIra Assistant.
+ * Maintainable product facts for AIrax Assistant.
  * Keep claims aligned with shipped landing + tutor capabilities.
  */
 
 import { PRO_MONTHLY_INR } from '@/lib/pricing'
 
 export const ASSISTANT_IDENTITY = {
-  name: 'AIra Assistant',
+  name: 'AIrax Assistant',
   tagline: 'Your learning companion',
-  readyLabel: 'AIra is ready',
+  readyLabel: 'AIrax is ready',
 } as const
 
 export const ASSISTANT_ROUTES = {
@@ -58,21 +58,27 @@ export type KnowledgeTopic = {
 
 export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
   {
-    id: 'what-is-aira',
-    title: 'What is AIra?',
+    id: 'what-is-airax',
+    title: 'What is AIrax?',
     keywords: [
+      'what is airax',
       'what is aira',
+      'about airax',
       'about aira',
       'who are you',
+      'tell me about airax',
       'tell me about aira',
+      'what does airax',
       'what does aira',
+      'airax platform',
       'aira platform',
+      'airax product',
       'aira product',
       'ai tutor platform',
       'learning platform',
     ],
     summary:
-      'AIra (Aɪra) is an AI tutoring platform for Indian students — school curriculum (Grades 6–12), competitive exam prep, and adaptive practice with visual lessons and voice teaching.',
+      'AIrax (Aɪrax) is an AI tutoring platform for Indian students — school curriculum (Grades 6–12), competitive exam prep, and adaptive practice with visual lessons and voice teaching.',
     bullets: [
       'Curriculum Mode — board-aligned learning for Classes 6–12',
       'Competitive Mode — JEE, NEET, EAMCET, GATE, and more',
@@ -82,8 +88,8 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
     ],
     nextActions: [
       { label: 'Start free trial', href: ASSISTANT_ROUTES.signup },
-      { label: 'How AI Tutor works', query: 'How does AIra Tutor work?' },
-      { label: 'Explore modes', query: 'What learning modes does AIra have?' },
+      { label: 'How AI Tutor works', query: 'How does AIrax Tutor work?' },
+      { label: 'Explore modes', query: 'What learning modes does AIrax have?' },
     ],
   },
   {
@@ -191,7 +197,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'biology physics chemistry',
     ],
     summary:
-      'For Class 11 and 12 Science, AIra asks you to pick a stream before subjects:',
+      'For Class 11 and 12 Science, AIrax asks you to pick a stream before subjects:',
     bullets: [
       'MPC — Mathematics, Physics, Chemistry (+ English)',
       'BiPC — Biology, Physics, Chemistry (+ English)',
@@ -200,8 +206,8 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
     ],
     nextActions: [
       { label: 'Explore Curriculum', href: ASSISTANT_ROUTES.curriculum },
-      { label: 'JEE path', query: 'How can AIra help with JEE Main?' },
-      { label: 'NEET path', query: 'How can AIra help with NEET?' },
+      { label: 'JEE path', query: 'How can AIrax help with JEE Main?' },
+      { label: 'NEET path', query: 'How can AIrax help with NEET?' },
     ],
   },
   {
@@ -216,7 +222,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'competitive hub',
     ],
     summary:
-      'Competitive Mode is AIra’s entrance-exam hub. Pick an exam, review the pattern and rules, complete system checks, then attempt a focused full-screen CBT paper.',
+      'Competitive Mode is AIrax’s entrance-exam hub. Pick an exam, review the pattern and rules, complete system checks, then attempt a focused full-screen CBT paper.',
     bullets: [
       'Available Exams — full multi-subject timed papers',
       'Year Practice — year-tagged pattern drills (not official archived PYQs)',
@@ -228,8 +234,8 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
     ],
     nextActions: [
       { label: 'Open Competitive', href: ASSISTANT_ROUTES.competitive },
-      { label: 'Supported exams', query: 'Which competitive exams does AIra support?' },
-      { label: 'How mocks work', query: 'How do mock tests work in AIra?' },
+      { label: 'Supported exams', query: 'Which competitive exams does AIrax support?' },
+      { label: 'How mocks work', query: 'How do mock tests work in AIrax?' },
     ],
   },
   {
@@ -254,13 +260,13 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
     ],
     nextActions: [
       { label: 'Open Competitive hub', href: ASSISTANT_ROUTES.competitive },
-      { label: 'JEE Main', query: 'How can AIra help with JEE Main?' },
-      { label: 'NEET', query: 'How can AIra help with NEET?' },
+      { label: 'JEE Main', query: 'How can AIrax help with JEE Main?' },
+      { label: 'NEET', query: 'How can AIrax help with NEET?' },
     ],
   },
   {
     id: 'jee',
-    title: 'JEE prep on AIra',
+    title: 'JEE prep on AIrax',
     keywords: ['jee main', 'jee advanced', 'jee', 'iit'],
     summary:
       'For JEE, use Competitive Mode (JEE Main / JEE Advanced papers, mocks, year-pattern practice) and Curriculum Mode Class 11–12 MPC for concept teaching in the AI Tutor.',
@@ -278,7 +284,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
   },
   {
     id: 'neet',
-    title: 'NEET prep on AIra',
+    title: 'NEET prep on AIrax',
     keywords: ['neet', 'medical entrance', 'mbbs'],
     summary:
       'For NEET, practice in Competitive Mode and build Biology / Physics / Chemistry concepts with Curriculum Mode Class 11–12 BiPC + AI Tutor.',
@@ -298,7 +304,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
     title: 'AI Tutor',
     keywords: [
       'ai tutor',
-      'aira tutor',
+      'airax tutor',
       'teaching session',
       'teaching studio',
       'how does tutor',
@@ -308,7 +314,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'lessons',
     ],
     summary:
-      'The AI Tutor is AIra’s teaching studio. Open any curriculum topic (or an explanation flow) and learn with structured steps, synced visuals, and voice narration.',
+      'The AI Tutor is AIrax’s teaching studio. Open any curriculum topic (or an explanation flow) and learn with structured steps, synced visuals, and voice narration.',
     bullets: [
       'Three-panel studio: Chat · Teaching board · Study tools',
       'Step-by-step lessons with diagrams / video synced to narration',
@@ -338,7 +344,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'mute',
     ],
     summary:
-      'AIra teaches with both voice and visuals — not text-only chat.',
+      'AIrax teaches with both voice and visuals — not text-only chat.',
     bullets: [
       'AI Tutor narrates steps aloud (browser TTS; mute anytime)',
       'Teaching board shows diagrams / visuals synced to the current step',
@@ -346,7 +352,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'Landing Assistant also supports optional voice input after you tap the mic',
     ],
     nextActions: [
-      { label: 'How AI Tutor works', query: 'How does AIra Tutor work?' },
+      { label: 'How AI Tutor works', query: 'How does AIrax Tutor work?' },
       { label: 'Start learning', href: ASSISTANT_ROUTES.modeSelection },
     ],
   },
@@ -398,7 +404,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'leave exam',
     ],
     summary:
-      'AIra Competitive exams run in a focused full-screen environment with browser-level monitoring. Leaving the exam repeatedly can auto-submit your attempt.',
+      'AIrax Competitive exams run in a focused full-screen environment with browser-level monitoring. Leaving the exam repeatedly can auto-submit your attempt.',
     bullets: [
       'System checks confirm browser, network, and fullscreen readiness before start',
       'Camera or microphone is only required when that exam’s policy enables it',
@@ -470,9 +476,9 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'how to begin',
       'onboarding',
       'first time',
-      'new to aira',
+      'new to airax',
     ],
-    summary: 'Here’s the fastest path to start learning on AIra:',
+    summary: 'Here’s the fastest path to start learning on AIrax:',
     bullets: [
       '1. Create a free student account on Sign up',
       '2. Students land on Mode Selection — pick Curriculum or Competitive',
@@ -505,7 +511,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'Use Sign up to create a student account. Login supports email/password (and social UI). After auth, students go to Mode Selection. Teacher/admin access is provisioned separately — not self-serve on Sign up.',
     bullets: [
       'Student path → Mode Selection → Curriculum or Competitive',
-      'Teacher/admin accounts are provisioned by AIra — not created via public Sign up',
+      'Teacher/admin accounts are provisioned by AIrax — not created via public Sign up',
       'For Schools entry: Login with school intent, then role-based home',
       'Forgot password / email verify screens exist; delivery is demo-oriented in this build',
     ],
@@ -531,7 +537,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'rupees',
     ],
     summary:
-      'AIra’s pricing page lists three plans. Start free; upgrade when you need more practice depth.',
+      'AIrax’s pricing page lists three plans. Start free; upgrade when you need more practice depth.',
     bullets: [
       'Simple — Free forever (core AI learning starters)',
       `Pro — ₹${PRO_MONTHLY_INR} / month (fuller JEE & NEET practice; placeholder pricing on the site)`,
@@ -559,7 +565,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'teacher role',
     ],
     summary:
-      'AIra supports students learning, teachers managing their space, and school-oriented entry.',
+      'AIrax supports students learning, teachers managing their space, and school-oriented entry.',
     bullets: [
       'Students — Sign up → Mode Selection → Curriculum, Competitive, AI Tutor, dashboard',
       'Teachers — Teacher dashboard after provisioned login (not self-serve Sign up)',
@@ -593,7 +599,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'Students should start with Curriculum or Competitive today',
     ],
     nextActions: [
-      { label: 'Explore student modes', query: 'What learning modes does AIra have?' },
+      { label: 'Explore student modes', query: 'What learning modes does AIrax have?' },
       { label: 'Start free trial', href: ASSISTANT_ROUTES.signup },
     ],
   },
@@ -612,7 +618,7 @@ export const ASSISTANT_KNOWLEDGE: KnowledgeTopic[] = [
       'Use Contact / Book a Demo for schools, partnerships, or product questions. You can also reach the team via the site contact channels.',
     nextActions: [
       { label: 'Contact us', href: ASSISTANT_ROUTES.contact },
-      { label: 'About AIra', href: ASSISTANT_ROUTES.about },
+      { label: 'About AIrax', href: ASSISTANT_ROUTES.about },
     ],
   },
 ]
@@ -735,7 +741,7 @@ function matchExamIntent(q: string): { content: string; topic: KnowledgeTopic } 
       if (topic) return { content: formatTopicReply(topic), topic }
     }
   }
-  if (/which exam|exams? (do you|does aira)|supported exam|exam list|exam catalog/.test(q)) {
+  if (/which exam|exams? (do you|does airax)|supported exam|exam list|exam catalog/.test(q)) {
     const topic = ASSISTANT_KNOWLEDGE.find((t) => t.id === 'exams')
     if (topic) return { content: formatTopicReply(topic), topic }
   }
@@ -744,7 +750,7 @@ function matchExamIntent(q: string): { content: string; topic: KnowledgeTopic } 
 
 function looksLikeProductQuestion(q: string): boolean {
   return (
-    /\b(aira|curriculum|competitive|tutor|exam|jee|neet|mock|pyq|quiz|signup|sign up|login|pricing|dashboard|grade|class|subject|stream|mpc|bipc|school|teacher|student|learn|lesson|voice|visual|demo|trial|mode)\b/.test(
+    /\b(airax|curriculum|competitive|tutor|exam|jee|neet|mock|pyq|quiz|signup|sign up|login|pricing|dashboard|grade|class|subject|stream|mpc|bipc|school|teacher|student|learn|lesson|voice|visual|demo|trial|mode)\b/.test(
       q,
     ) ||
     /how (do|does|can|to)|what (is|are|does)|where (do|can)|which|explain|tell me|help me/.test(q)
@@ -754,9 +760,9 @@ function looksLikeProductQuestion(q: string): boolean {
 function fallbackProductGuide(raw: string): string {
   const clipped = raw.trim().length > 100 ? `${raw.trim().slice(0, 100)}…` : raw.trim()
   return [
-    `Here’s how AIra can help with “${clipped}”:`,
+    `Here’s how AIrax can help with “${clipped}”:`,
     '',
-    'AIra has two student paths after you sign in:',
+    'AIrax has two student paths after you sign in:',
     '• **Curriculum Mode** — Classes 6–12, subjects, chapters, AI Tutor lessons',
     '• **Competitive Mode** — JEE, NEET, and other exams with mocks, year-pattern practice, and AI Explanation',
     '',

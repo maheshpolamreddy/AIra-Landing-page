@@ -31,7 +31,7 @@ function resolveFrom() {
   const raw =
     process.env.EMAIL_FROM?.trim() ||
     process.env.SMTP_FROM?.trim() ||
-    'AIra <onboarding@resend.dev>'
+    'AIrax <onboarding@resend.dev>'
   return raw.replace(/^["']|["']$/g, '')
 }
 
@@ -63,9 +63,9 @@ function buildWelcomeEmail(name) {
     process.env.NEXT_PUBLIC_SITE_URL?.trim()?.replace(/\/$/, '') ||
     'https://aira-landing-page-elite.vercel.app'
   const safeName = name?.trim() || 'there'
-  const subject = 'Welcome to AIra — your AI learning companion'
-  const text = `Hi ${safeName},\n\nWelcome to AIra! Start learning at ${origin}/student/mode-selection\n\n— The AIra team`
-  const html = `<p>Hi ${safeName},</p><p>Welcome to <strong>AIra</strong>!</p><p><a href="${origin}/student/mode-selection">Open AIra</a></p>`
+  const subject = 'Welcome to AIrax — your AI learning companion'
+  const text = `Hi ${safeName},\n\nWelcome to AIrax! Start learning at ${origin}/student/mode-selection\n\n— The AIrax team`
+  const html = `<p>Hi ${safeName},</p><p>Welcome to <strong>AIrax</strong>!</p><p><a href="${origin}/student/mode-selection">Open AIrax</a></p>`
   return { subject, text, html }
 }
 

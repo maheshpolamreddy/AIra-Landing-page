@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 function statusLabel(status: AssistantStatus) {
   switch (status) {
     case 'thinking':
-      return 'AIra is thinking'
+      return 'AIrax is thinking'
     case 'listening':
       return 'Listening…'
     case 'speaking':

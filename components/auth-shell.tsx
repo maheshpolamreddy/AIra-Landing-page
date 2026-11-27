@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { BrandWordmark } from '@/components/brand'
 import { BRAND } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
@@ -56,9 +57,7 @@ export function AuthShell({
           aria-label={BRAND.name}
         >
           <AuthBrandMark />
-          <span className="text-[1.35rem] font-bold tracking-tight text-white">
-            {BRAND.name}
-          </span>
+          <BrandWordmark tone="white" className="text-[1.35rem]" />
         </Link>
 
         <div className="relative z-10 mt-12 flex max-w-[28rem] flex-1 flex-col">
@@ -97,9 +96,7 @@ export function AuthShell({
             aria-label={BRAND.name}
           >
             <AuthBrandMark tone="dark" />
-            <span className="text-lg font-bold tracking-tight text-slate-900">
-              {BRAND.name}
-            </span>
+            <BrandWordmark className="text-lg" />
           </Link>
         </div>
 

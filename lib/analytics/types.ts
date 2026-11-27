@@ -1,5 +1,5 @@
 /**
- * Shared AIra analytics event names — keep in sync with Tutor analyticsTypes.ts
+ * Shared AIrax analytics event names — keep in sync with Tutor analyticsTypes.ts
  */
 
 export type AuthMethod = 'email' | 'google' | 'apple' | 'microsoft' | 'phone' | 'unknown'

@@ -68,7 +68,7 @@ export function PricingModal({ open, onClose, onContactClick }: PricingModalProp
         overlayClassName="bg-black/70 backdrop-blur-sm"
         className="top-0 left-0 max-h-[100dvh] w-full max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none"
       >
-        <DialogTitle className="sr-only">Aɪra Transparent Pricing</DialogTitle>
+        <DialogTitle className="sr-only">Aɪrax Transparent Pricing</DialogTitle>
         <DialogDescription className="sr-only">
           Choose a learning plan. Start free or contact us for enterprise pricing.
         </DialogDescription>
@@ -86,7 +86,7 @@ export function PricingModal({ open, onClose, onContactClick }: PricingModalProp
             <div className="mb-10 text-center md:mb-14">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-4 py-1.5 text-xs font-semibold tracking-widest text-indigo-400 uppercase backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5" />
-                Aɪra Transparent Pricing
+                Aɪrax Transparent Pricing
               </div>
               <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-white md:text-5xl">
                 Choose Your{' '}

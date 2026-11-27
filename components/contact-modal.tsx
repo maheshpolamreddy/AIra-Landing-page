@@ -120,7 +120,7 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
 
         {/* Footer info */}
         <div className="px-8 pb-8 pt-2 text-center">
-            <p className="text-white/20 text-[10px] uppercase font-black tracking-[0.2em]">Aɪra Education Technologies</p>
+            <p className="text-white/20 text-[10px] uppercase font-black tracking-[0.2em]">Aɪrax Education Technologies</p>
         </div>
       </div>
     </div>

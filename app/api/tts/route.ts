@@ -213,7 +213,7 @@ function audioResponse(bytes: Buffer, req: NextRequest, provider: string, conten
       'Content-Type': contentType,
       'Cache-Control': 'public, max-age=86400',
       'Content-Length': String(bytes.length),
-      'X-Aira-TTS-Provider': provider,
+      'X-AIrax-TTS-Provider': provider,
     },
   })
 }

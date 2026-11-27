@@ -1,7 +1,7 @@
 import { SOCIAL } from '@/lib/site'
 
 /** ASCII brand for email clients — never use the special-i wordmark (many inboxes show “Aria”). */
-export const EMAIL_BRAND_NAME = 'AIra'
+export const EMAIL_BRAND_NAME = 'AIrax'
 
 export function siteOrigin(): string {
   const raw =

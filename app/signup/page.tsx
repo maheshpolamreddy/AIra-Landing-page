@@ -140,7 +140,7 @@ function SignupPageContent() {
     <AuthShell
       variant="signup"
       panelHeadline="Create your account"
-      panelSupport="Join learners using AIra for JEE, NEET, and career skills — personalized to how you learn."
+      panelSupport="Join learners using AIrax for JEE, NEET, and career skills — personalized to how you learn."
     >
       <div className="mb-5">
         <h2 className="text-[1.65rem] font-bold tracking-tight text-slate-900">

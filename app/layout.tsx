@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Aɪra — AI-Powered Learning Platform',
+  title: 'Aɪrax — AI-Powered Learning Platform',
   description:
     'Master boards, JEE, NEET, and professional skills with personalized AI tutoring — visual lessons, voice teaching, and adaptive practice.',
   icons: {

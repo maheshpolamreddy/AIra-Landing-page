@@ -6,7 +6,7 @@ import { SectionEyebrow } from '@/components/section-eyebrow'
 import { CTAS } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'Pricing — Aɪra',
+  title: 'Pricing — Aɪrax',
   description: 'Simple plans for students, professionals, and schools. Start free, upgrade when you are ready.',
 }
 

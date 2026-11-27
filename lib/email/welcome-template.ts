@@ -6,10 +6,10 @@ import {
 } from '@/lib/email/email-shell'
 
 export const WELCOME_EMAIL_SUBJECT =
-  'Welcome to AIra — your AI learning companion'
+  'Welcome to AIrax — your AI learning companion'
 
 const PREHEADER =
-  "Meet AIra's main features — AI teaching, curriculum, competitive exams, Live Q&A, and Study Studio."
+  "Meet AIrax's main features — AI teaching, curriculum, competitive exams, Live Q&A, and Study Studio."
 
 export type WelcomeTemplateInput = {
   name: string
@@ -32,7 +32,7 @@ const FEATURES: FeatureCard[] = [
   {
     n: 1,
     title: 'AI Teaching',
-    body: 'Personalized lessons powered by AIra that adapt to how you learn — clear explanations, practice, and guidance at your pace.',
+    body: 'Personalized lessons powered by AIrax that adapt to how you learn — clear explanations, practice, and guidance at your pace.',
     accent: '#0B6E99',
   },
   {
@@ -50,7 +50,7 @@ const FEATURES: FeatureCard[] = [
   {
     n: 4,
     title: 'Live Q&A',
-    body: 'Stuck on a concept? Get instant answers from AIra anytime — day or night — without waiting for a class.',
+    body: 'Stuck on a concept? Get instant answers from AIrax anytime — day or night — without waiting for a class.',
     accent: '#1B6FBF',
   },
   {

@@ -2,20 +2,20 @@ import { ASSISTANT_ROUTES } from './assistantKnowledge'
 import type { AssistantAction } from '../types/assistant'
 
 export const WELCOME_MESSAGE =
-  "Hi! I'm AIra — your learning companion. I can help you explore the platform, find the right path, or answer questions about curriculum and competitive prep."
+  "Hi! I'm AIrax — your learning companion. I can help you explore the platform, find the right path, or answer questions about curriculum and competitive prep."
 
 export const INITIAL_ACTIONS: AssistantAction[] = [
   {
     id: 'explore',
-    label: 'Explore AIra',
-    description: 'What AIra offers',
-    query: 'What is AIra?',
+    label: 'Explore AIrax',
+    description: 'What AIrax offers',
+    query: 'What is AIrax?',
   },
   {
     id: 'tutor',
     label: 'AI Tutor',
     description: 'How teaching works',
-    query: 'How does AIra Tutor work?',
+    query: 'How does AIrax Tutor work?',
   },
   {
     id: 'curriculum',
@@ -27,7 +27,7 @@ export const INITIAL_ACTIONS: AssistantAction[] = [
     id: 'competitive',
     label: 'Competitive exams',
     description: 'JEE, NEET & more',
-    query: 'Which competitive exams does AIra support?',
+    query: 'Which competitive exams does AIrax support?',
   },
 ]
 
@@ -65,8 +65,8 @@ export function suggestionsForContext(query: string): AssistantAction[] {
 
   if (/jee|neet|exam|competitive|mock|pyq|eamcet|gate|olympiad/.test(q)) {
     return [
-      { id: 'jee', label: 'JEE Main', query: 'How can AIra help with JEE Main?' },
-      { id: 'neet', label: 'NEET', query: 'How can AIra help with NEET?' },
+      { id: 'jee', label: 'JEE Main', query: 'How can AIrax help with JEE Main?' },
+      { id: 'neet', label: 'NEET', query: 'How can AIrax help with NEET?' },
       {
         id: 'open-comp',
         label: 'Open Competitive',
@@ -114,7 +114,7 @@ export function suggestionsForContext(query: string): AssistantAction[] {
   if (/dashboard|progress|analytics/.test(q)) {
     return [
       { id: 'dash', label: 'Open dashboard', href: ASSISTANT_ROUTES.dashboard },
-      { id: 'modes', label: 'Learning modes', query: 'What learning modes does AIra have?' },
+      { id: 'modes', label: 'Learning modes', query: 'What learning modes does AIrax have?' },
     ]
   }
 

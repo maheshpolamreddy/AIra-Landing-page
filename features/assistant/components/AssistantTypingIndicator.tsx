@@ -11,7 +11,7 @@ export function AssistantTypingIndicator({ className }: { className?: string }) 
       )}
       role="status"
       aria-live="polite"
-      aria-label="AIra is thinking"
+      aria-label="AIrax is thinking"
     >
       <span className="size-1.5 rounded-full bg-muted-foreground/55 motion-safe:animate-bounce [animation-delay:0ms]" />
       <span className="size-1.5 rounded-full bg-muted-foreground/55 motion-safe:animate-bounce [animation-delay:150ms]" />

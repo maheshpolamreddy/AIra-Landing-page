@@ -2,7 +2,7 @@ import { Inngest } from 'inngest'
 
 export const inngest = new Inngest({
   id: 'aira-curriculum',
-  name: 'Aira Curriculum Content Pipeline',
+  name: 'AIrax Curriculum Content Pipeline',
   eventKey: process.env.INNGEST_EVENT_KEY,
 })
 

@@ -15,6 +15,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+import { BrandWordmark } from '@/components/brand'
 import { cn } from '@/lib/utils'
 import { BRAND } from '@/lib/site'
 
@@ -481,7 +482,7 @@ export function Features() {
       <div className="relative z-10 container mx-auto max-w-7xl px-4 md:px-6">
         <div className="mb-8 text-center md:mb-14">
           <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl md:mb-4 md:text-5xl">
-            Why Choose <span className="text-primary">{BRAND.name}</span>
+            Why Choose <BrandWordmark />
           </h2>
           <p className="mx-auto max-w-2xl text-sm font-medium leading-relaxed text-muted-foreground md:text-lg">
             Experience a revolution in online education with cutting-edge AI

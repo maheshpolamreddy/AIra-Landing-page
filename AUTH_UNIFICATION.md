@@ -10,11 +10,11 @@
 ## Local development
 ```bash
 # Terminal 1 — tutor
-cd "…/AIra Project/Project"
+cd "…/AIrax Project/Project"
 npm run dev          # http://localhost:5173
 
 # Terminal 2 — landing (proxies tutor routes + owns /api/*)
-cd "…/AIra landing page"
+cd "…/AIrax landing page"
 pnpm dev             # http://localhost:3000
 ```
 Open **http://localhost:3000** only. Sign in at `/login`, then you should land on the role home under the same origin.
@@ -26,12 +26,12 @@ Open **http://localhost:3000** only. Sign in at `/login`, then you should land o
 - Production tutor host (`ai-ra-app.vercel.app`) serves its own `/api/tts` + `/api/waitlist` serverless functions.
 
 ## Email verification (password signup)
-Branded “Verify your email for AIra” is sent from `/api/auth/send-verification` via **Resend** (AIra logo + **Verify email address** button — no raw firebaseapp.com link in the HTML body).
+Branded “Verify your email for AIrax” is sent from `/api/auth/send-verification` via **Resend** (AIrax logo + **Verify email address** button — no raw firebaseapp.com link in the HTML body).
 
 Requires `FIREBASE_SERVICE_ACCOUNT_JSON` + `RESEND_API_KEY` on Vercel. Resend on `/verify-email` is rate-limited (60s). Falls back to Firebase default mail only if Admin is missing.
 
 ## Welcome email (new accounts only)
-Branded “Welcome to AIra” mail is sent from landing `/api/welcome` **once per new account**:
+Branded “Welcome to AIrax” mail is sent from landing `/api/welcome` **once per new account**:
 - New OAuth (Google / Apple / Microsoft): when `isNewUser === true`
 - New email/password: at signup (alongside verification email), not on every login
 
@@ -44,12 +44,12 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=465
 SMTP_USER=airaaitutor@gmail.com
 SMTP_PASS=<Google App Password>
-SMTP_FROM="AIra <airaaitutor@gmail.com>"
-EMAIL_FROM="AIra <airaaitutor@gmail.com>"
+SMTP_FROM="AIrax <airaaitutor@gmail.com>"
+EMAIL_FROM="AIrax <airaaitutor@gmail.com>"
 
 # Optional: Resend with a *verified custom domain* (not resend.dev / not gmail.com)
 # RESEND_API_KEY=re_...
-# EMAIL_FROM=AIra <noreply@your-verified-domain.com>
+# EMAIL_FROM=AIrax <noreply@your-verified-domain.com>
 ```
 Health check: `GET /api/email/health` → `{ canDeliverExternally: true, provider: "smtp"|"resend" }`.
 
@@ -59,7 +59,7 @@ Optional but recommended for branded verification links + Admin SDK:
 ```
 FIREBASE_SERVICE_ACCOUNT_JSON={"type":"service_account",...}
 ```
-Without Resend or SMTP, signup still works; welcome mail returns 503. Without a service account, branded verification falls back to Firebase default mail. Email copy always spells the brand as **AIra** (ASCII).
+Without Resend or SMTP, signup still works; welcome mail returns 503. Without a service account, branded verification falls back to Firebase default mail. Email copy always spells the brand as **AIrax** (ASCII).
 
 Backfill pending test accounts: `node scripts/backfill-welcome-email.mjs` (requires Admin JSON + Resend or SMTP).
 

@@ -123,7 +123,7 @@ export function ContactForm() {
         {loading ? 'Sending…' : 'Book a Demo'}
       </Button>
       <p className="text-xs text-muted-foreground">
-        By submitting, you agree to be contacted about Aɪra.
+        By submitting, you agree to be contacted about Aɪrax.
       </p>
     </form>
   )

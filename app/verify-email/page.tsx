@@ -157,7 +157,7 @@ function VerifyEmailContent() {
   return (
     <AuthShell
       panelHeadline="Confirm your inbox"
-      panelSupport="We sent a verification link so only a real mailbox can open Aɪra."
+      panelSupport="We sent a verification link so only a real mailbox can open Aɪrax."
     >
       <div className="mb-6">
         <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-muted text-foreground">

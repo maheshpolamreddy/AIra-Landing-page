@@ -5,7 +5,7 @@ import { AssistantLauncher } from './AssistantLauncher'
 import { AssistantPanel } from './AssistantPanel'
 
 /**
- * Landing-page floating AIra Assistant entry point.
+ * Landing-page floating AIrax Assistant entry point.
  * Heavy chat UI is code-split via dynamic import from FloatingAssistant wrapper.
  */
 export function AssistantRoot() {

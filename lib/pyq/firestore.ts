@@ -1,9 +1,16 @@
 /**
- * Firestore helpers for JEE Advanced PYQ (landing / admin).
+ * Firestore helpers for Competitive Mode PYQ (landing / admin).
  * Answers stay server-side; student APIs must call stripAnswers().
  */
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { getAdminFirestore } from '@/lib/content/firestore'
-import { loadPyqBank, type BankQuestion } from '@/lib/pyq/bank'
+import {
+  loadPyqBank,
+  type BankQuestion,
+  type PyqSessionRecord,
+  toClientSession,
+} from '@/lib/pyq/bank'
 
 export const PYQ_COLLECTIONS = {
   documents: 'pyqDocuments',
@@ -16,9 +23,11 @@ function db() {
 }
 
 export function toFirestoreQuestion(q: BankQuestion, status: string = 'VALIDATED') {
+  const exam = q.exam || 'JEE_ADVANCED'
+  const examSlug = String(exam).toLowerCase().replace(/_/g, '-')
   return {
     id: q.id,
-    exam: 'JEE_ADVANCED' as const,
+    exam,
     sourceType: 'PYQ' as const,
     year: q.year,
     paper: q.paper,
@@ -26,6 +35,7 @@ export function toFirestoreQuestion(q: BankQuestion, status: string = 'VALIDATED
     subject: q.subject,
     questionNumber: q.questionNumber,
     questionType: q.questionType,
+    passageGroupId: q.passageGroupId || null,
     content: q.content,
     options: q.options,
     answer: q.answer,
@@ -46,7 +56,7 @@ export function toFirestoreQuestion(q: BankQuestion, status: string = 'VALIDATED
     scoringEligible: q.scoringEligible !== false,
     source: {
       ...q.source,
-      storagePrefix: `pyq/jee-advanced/${q.year}/paper-${q.paper}/q${String(q.questionNumber).padStart(2, '0')}`,
+      storagePrefix: `pyq/${examSlug}/${q.year}/paper-${q.paper}/q${String(q.questionNumber).padStart(2, '0')}`,
     },
     validation: {
       status,
@@ -98,18 +108,44 @@ export async function listReviewQueue(limit = 100) {
 
   const fromFs = snap.docs.map((d) => d.data())
 
-  // Fallback: bank JSON questions that need typing / subject review
+  // Fallback: local review / eligible banks (JEE Main equation + diagram QA included)
   if (fromFs.length === 0) {
-    const bank = loadPyqBank()
-    return bank
+    const reviewPath = path.join(process.cwd(), 'data', 'pyq-bank-review-jee-main.json')
+    let local: BankQuestion[] = []
+    if (existsSync(reviewPath)) {
+      try {
+        const raw = JSON.parse(readFileSync(reviewPath, 'utf8')) as { questions?: BankQuestion[] }
+        local = Array.isArray(raw.questions) ? raw.questions : []
+      } catch {
+        local = []
+      }
+    }
+    if (!local.length) {
+      local = [
+        ...loadPyqBank('JEE_MAIN'),
+        ...loadPyqBank('JEE_ADVANCED'),
+      ]
+    }
+    return local
       .filter(
         (q) =>
           q.answerStatus === 'ANSWER_REVIEW_REQUIRED' ||
           q.subject === 'SUBJECT_REVIEW_REQUIRED' ||
-          q.questionType === 'UNKNOWN',
+          q.questionType === 'UNKNOWN' ||
+          (q as { validation?: { status?: string } }).validation?.status ===
+            'EQUATION_REVIEW_RECOMMENDED' ||
+          (q.visualStatus && q.visualStatus !== 'NONE'),
       )
       .slice(0, limit)
-      .map((q) => toFirestoreQuestion(q, 'VALIDATION_REQUIRED'))
+      .map((q) =>
+        toFirestoreQuestion(
+          q,
+          (q as { validation?: { status?: string } }).validation?.status ===
+            'EQUATION_REVIEW_RECOMMENDED'
+            ? 'VALIDATED'
+            : 'VALIDATION_REQUIRED',
+        ),
+      )
   }
 
   return fromFs
@@ -205,4 +241,46 @@ export async function listPublishedQuestions(filters?: {
 
   const snap = await q.limit(filters?.limit ?? 200).get()
   return snap.docs.map((d) => d.data())
+}
+
+/** Persist exam session to Firestore; secrets stay in `_serverAnswers` field (Admin SDK only). */
+export async function saveExamSession(session: PyqSessionRecord) {
+  try {
+    const ref = db().collection(PYQ_COLLECTIONS.examSessions).doc(session.examSessionId)
+    await ref.set(
+      {
+        ...session,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true },
+    )
+    return { ok: true as const, backend: 'firestore' as const }
+  } catch (err) {
+    // Local JSON already written by bank.persistSessionLocal
+    return {
+      ok: false as const,
+      backend: 'local' as const,
+      error: err instanceof Error ? err.message : 'firestore_unavailable',
+    }
+  }
+}
+
+export async function getExamSessionFromFirestore(sessionId: string) {
+  try {
+    const snap = await db().collection(PYQ_COLLECTIONS.examSessions).doc(sessionId).get()
+    if (!snap.exists) return null
+    return snap.data() as PyqSessionRecord
+  } catch {
+    return null
+  }
+}
+
+export async function getExamSessionClient(sessionId: string, ownerUid?: string | null) {
+  const fromFs = await getExamSessionFromFirestore(sessionId)
+  const session = fromFs
+  if (!session) return null
+  if (session.ownerUid && ownerUid && session.ownerUid !== ownerUid) {
+    throw Object.assign(new Error('Forbidden'), { code: 'FORBIDDEN' })
+  }
+  return toClientSession(session)
 }

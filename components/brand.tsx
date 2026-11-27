@@ -4,10 +4,10 @@ import Image from 'next/image'
 import { BRAND } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
-/** Official Aɪra brand icon path (transparent PNG). */
+/** Official AIrax brand icon path (transparent PNG). Filename retained for URL stability. */
 export const BRAND_ICON_SRC = BRAND.iconSrc
 
-/** Full Aɪra wordmark — Logo 1. Uses the official "ɪ". */
+/** Full Aɪrax wordmark as one name — shared brand gradient. */
 export function BrandWordmark({
   className,
   tone = 'gradient',
@@ -30,7 +30,7 @@ export function BrandWordmark({
 }
 
 /**
- * Official Aɪra brand icon — Logo 2.
+ * Official AIrax brand icon — Logo 2.
  * Uses the transparent mark so it does not render as a white image plate.
  */
 export function BrandIcon({

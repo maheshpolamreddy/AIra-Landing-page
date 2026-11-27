@@ -30,7 +30,7 @@ export function resolveEmailFrom(): string {
   return cleanFromAddress(
     process.env.EMAIL_FROM?.trim() ||
       process.env.SMTP_FROM?.trim() ||
-      `AIra <${process.env.SMTP_USER?.trim() || 'onboarding@resend.dev'}>`,
+      `AIrax <${process.env.SMTP_USER?.trim() || 'onboarding@resend.dev'}>`,
   )
 }
 
@@ -169,7 +169,7 @@ async function sendViaSmtp(input: TransactionalEmailInput): Promise<string> {
   const effectiveFrom = isResendSandboxFrom(from)
     ? cleanFromAddress(
         process.env.SMTP_FROM?.trim() ||
-          `AIra <${process.env.SMTP_USER!.trim()}>`,
+          `AIrax <${process.env.SMTP_USER!.trim()}>`,
       )
     : from
 

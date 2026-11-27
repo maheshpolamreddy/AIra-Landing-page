@@ -4,7 +4,7 @@
 
 | Field | Value |
 |-------|--------|
-| **Title** | Aɪra Platform — Product Requirements Document |
+| **Title** | Aɪrax Platform — Product Requirements Document |
 | **Document ID** | AIRA-PRD-001 |
 | **Version** | 1.0 |
 | **Status** | Draft — reverse-engineered from shipped code |
@@ -26,7 +26,7 @@
 
 ## 2. Executive Summary
 
-Aɪra is a **same-origin dual-app product**: a marketing/auth shell (Next.js) and a role-based learning SPA (Vite/React) delivered under shared paths (`/student`, `/teacher`, `/admin`).
+Aɪrax is a **same-origin dual-app product**: a marketing/auth shell (Next.js) and a role-based learning SPA (Vite/React) delivered under shared paths (`/student`, `/teacher`, `/admin`).
 
 What the product **actually lets users do today**: Indian school students (grades 6–12 science bands) choose **Curriculum Mode** or **Competitive Mode**, take AI-generated lessons with diagrams/TTS/studio tools (notes, mind maps, flashcards, quizzes), run timed competitive exam practice across a catalog including JEE/NEET and other exams, and track local learning analytics (sessions, streaks, achievements). Teachers and admins get dashboards (currently mock analytics), and admins can schedule **weekly exams**. Visitors can sign up, chat with an AI counselor, join waitlists, and submit demo/contact requests. **There is no working payment or entitlement gate** despite a pricing page with Free/Pro/Enterprise plans.
 

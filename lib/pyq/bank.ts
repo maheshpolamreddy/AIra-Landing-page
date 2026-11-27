@@ -1,14 +1,24 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
+import {
+  buildPcmSectionOrder,
+  pickSectionQuestions,
+  type SectionSpec,
+} from '@/lib/pyq/sectionPick'
+
+export type PyqExamCode = 'JEE_ADVANCED' | 'JEE_MAIN' | string
 
 export type BankQuestion = {
   id: string
+  exam?: PyqExamCode
   year: number
   paper: number
   subject: string
   questionNumber: number
   questionType: string
+  passageGroupId?: string | null
   content: {
     text: string
     latex: string[]
@@ -33,36 +43,67 @@ export type BankQuestion = {
   visualStatus?: string
   source: Record<string, unknown>
   paperSource?: string
+  /** Display QA against source PDF — key alone is not enough for student attempts. */
+  displayReviewed?: boolean
+  readyToServe?: boolean
+  keyVerified?: boolean
+  displayQa?: Record<string, unknown>
 }
 
 type BankFile = {
   questions: BankQuestion[]
 }
 
-const SESSION_DIR = path.join(process.cwd(), 'data', 'pyq-sessions')
-
-function bankPaths(): string[] {
-  return [
-    path.join(process.cwd(), 'data', 'pyq-bank-eligible.json'),
-    // Dev convenience: tutor reports path when monorepo-adjacent
-    path.join(
-      process.env.USERPROFILE || '',
-      'Projects',
-      'AIra---AI-tutor',
-      'data',
-      'pyq',
-      'jee-advanced',
-      'reports',
-      'bank-eligible.json',
-    ),
-  ]
+/** Local session cache. On Vercel the app FS is read-only — use /tmp. */
+function sessionDir(): string {
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join(os.tmpdir(), 'pyq-sessions')
+  }
+  return path.join(process.cwd(), 'data', 'pyq-sessions')
 }
 
-export function loadPyqBank(): BankQuestion[] {
-  for (const p of bankPaths()) {
+function bankPaths(exam?: PyqExamCode): string[] {
+  const examSlug =
+    !exam || exam === 'JEE_ADVANCED'
+      ? 'jee-advanced'
+      : exam === 'JEE_MAIN'
+        ? 'jee-main'
+        : String(exam).toLowerCase().replace(/_/g, '-')
+  const home = process.env.USERPROFILE || ''
+  const tutorBase = path.join(home, 'Projects', 'AIra---AI-tutor', 'data', 'pyq')
+  const paths = [
+    path.join(process.cwd(), 'data', `pyq-bank-eligible-${examSlug}.json`),
+    path.join(tutorBase, examSlug, 'reports', 'bank-eligible.json'),
+  ]
+  // Default / legacy Advanced bank
+  if (!exam || exam === 'JEE_ADVANCED') {
+    paths.unshift(path.join(process.cwd(), 'data', 'pyq-bank-eligible.json'))
+    paths.push(path.join(tutorBase, 'jee-advanced', 'reports', 'bank-eligible.json'))
+  }
+  return paths
+}
+
+export function normalizeExamCode(exam?: string | null): PyqExamCode {
+  const raw = String(exam || 'JEE_ADVANCED').trim()
+  const id = raw.toLowerCase().replace(/_/g, '-')
+  if (id === 'jee-main' || id === 'jee main') return 'JEE_MAIN'
+  if (id === 'jee-advanced' || id === 'jee advanced') return 'JEE_ADVANCED'
+  if (raw === 'JEE_MAIN' || raw === 'JEE_ADVANCED') return raw
+  return raw.toUpperCase().replace(/-/g, '_')
+}
+
+export function loadPyqBank(exam?: PyqExamCode): BankQuestion[] {
+  const wanted = exam ? normalizeExamCode(exam) : null
+  for (const p of bankPaths(wanted || undefined)) {
     if (!existsSync(p)) continue
     const raw = JSON.parse(readFileSync(p, 'utf8')) as BankFile
-    return Array.isArray(raw.questions) ? raw.questions : []
+    const questions = Array.isArray(raw.questions) ? raw.questions : []
+    return questions
+      .map((q) => ({
+        ...q,
+        exam: normalizeExamCode(q.exam || wanted || 'JEE_ADVANCED'),
+      }))
+      .filter((q) => !wanted || normalizeExamCode(q.exam) === wanted)
   }
   return []
 }
@@ -88,14 +129,71 @@ export function stripAnswers(q: BankQuestion) {
   return rest
 }
 
-/** Scored-exam eligibility — AI_DERIVED never auto-eligible. */
+function isKeyVerified(q: BankQuestion): boolean {
+  return (
+    q.answerStatus === 'VERIFIED_FROM_SOURCE' ||
+    q.answerStatus === 'EXTERNAL_VERIFIED' ||
+    q.answerStatus === 'VERIFIED_BY_ADMIN'
+  )
+}
+
+const BLOCKING_DISPLAY_ISSUES = new Set([
+  'OPTION_CROP_UNREADABLE',
+  'OPTION_MARKERS_NOT_FOUND',
+  'OPTION_CROP_INCORRECT',
+  'STEM_FIGURE_UNREADABLE_FULL_PAGE',
+  'STEM_TOO_SHORT',
+  'STEM_ANSWER_LEAK',
+  'REQUIRED_FIGURE_MISSING',
+  'EMPTY_OPTIONS_NO_FIGURE',
+])
+
+function hasBlockingDisplayIssue(q: BankQuestion): boolean {
+  const issues = ((q as BankQuestion & { displayQa?: { issues?: string[] } }).displayQa
+    ?.issues || []) as string[]
+  return issues.some((i) => BLOCKING_DISPLAY_ISSUES.has(i))
+}
+
+/** Scored Mixed / practice eligibility — AI_DERIVED never auto-eligible.
+ * Display QA must pass (readyToServe); a verified key alone is not enough.
+ * Unreadable/incorrect required images never enter the Mixed pool.
+ */
 export function isBankEligible(q: BankQuestion): boolean {
   if (q.scoringEligible === false) return false
   if (q.questionType === 'UNKNOWN') return false
   if (q.paperSource === 'REVIEW_REQUIRED') return false
+  if (hasBlockingDisplayIssue(q)) return false
+  const ready =
+    (q as BankQuestion & { readyToServe?: boolean }).readyToServe === true ||
+    (q as BankQuestion & { displayReviewed?: boolean }).displayReviewed === true
+  // Legacy fixture / advanced banks without displayQa fields keep prior behavior
+  const hasDisplayGate =
+    (q as BankQuestion & { readyToServe?: boolean }).readyToServe != null ||
+    (q as BankQuestion & { displayReviewed?: boolean }).displayReviewed != null ||
+    (q as BankQuestion & { displayQa?: unknown }).displayQa != null
+  if (hasDisplayGate && !ready) return false
   if (q.answerStatus === 'VERIFIED_FROM_SOURCE') return true
   if (q.answerStatus === 'EXTERNAL_VERIFIED') return true
+  if (q.answerStatus === 'VERIFIED_BY_ADMIN' && ready) return true
   return false
+}
+
+/**
+ * Original Paper archive eligibility — full session fidelity.
+ * Includes figure-held items so year·shift·date counts match the archived paper;
+ * Mixed practice still uses isBankEligible (readyToServe).
+ */
+export function isOriginalArchiveEligible(q: BankQuestion): boolean {
+  if (q.questionType === 'UNKNOWN') return false
+  if (q.paperSource === 'REVIEW_REQUIRED') return false
+  if (!isKeyVerified(q)) return false
+  const issues = ((q as BankQuestion & { displayQa?: { issues?: string[] } }).displayQa
+    ?.issues || []) as string[]
+  // Broken stems stay out of student Original attempts
+  if (issues.some((i) => i === 'STEM_TOO_SHORT' || i === 'STEM_ANSWER_LEAK' || i === 'KEY_NOT_VERIFIED')) {
+    return false
+  }
+  return true
 }
 
 function mulberry32(a: number) {
@@ -165,34 +263,17 @@ export function pickMixedQuestions(
   let selected: BankQuestion[]
 
   if (input.physics != null || input.chemistry != null || input.mathematics != null) {
-    const targets = {
-      PHYSICS: input.physics ?? 0,
-      CHEMISTRY: input.chemistry ?? 0,
-      MATHEMATICS: input.mathematics ?? 0,
-    }
-    const total = targets.PHYSICS + targets.CHEMISTRY + targets.MATHEMATICS
+    const sectionOrder = buildPcmSectionOrder({
+      physics: input.physics,
+      chemistry: input.chemistry,
+      mathematics: input.mathematics,
+    })
+    const total = sectionOrder.reduce((s, x) => s + x.count, 0)
     if (total !== input.count) {
       throw Object.assign(new Error('Subject counts must equal count'), { code: 'INVALID_COUNTS' })
     }
-    selected = []
-    for (const [sub, n] of Object.entries(targets) as [keyof typeof bySub, number][]) {
-      const available = shuffle(bySub[sub], rand)
-      if (available.length < n) {
-        throw Object.assign(new Error(`Insufficient ${sub}: need ${n}, have ${available.length}`), {
-          code: 'INSUFFICIENT_POOL',
-        })
-      }
-      // Prefer diagrammatic within each subject quota
-      const withFig = available.filter(hasCleanDiagram)
-      const withoutFig = available.filter((q) => !hasCleanDiagram(q))
-      const takeFig = Math.min(withFig.length, Math.max(0, Math.ceil(n * 0.3)))
-      const pickedSub = [...withFig.slice(0, takeFig), ...withoutFig, ...withFig.slice(takeFig)].slice(
-        0,
-        n,
-      )
-      selected.push(...pickedSub)
-    }
-    selected = shuffle(selected, rand)
+    const picked = pickSectionQuestions(pool, sectionOrder, rand)
+    selected = picked.selected as BankQuestion[]
   } else {
     const withFig = shuffle(
       pool.filter(hasCleanDiagram),
@@ -262,6 +343,60 @@ export function pickMixedQuestions(
   return selected.slice(0, input.count)
 }
 
+export type PyqSessionRecord = {
+  examSessionId: string
+  exam: PyqExamCode
+  mode: 'MIXED_PYQ' | 'ORIGINAL_PAPER'
+  status: 'ACTIVE' | 'SUBMITTED'
+  ownerUid: string | null
+  generatedAt: string
+  updatedAt: string
+  seed: string
+  config: Record<string, unknown>
+  sectionIds?: string[]
+  sections?: {
+    id: string
+    subjectId: string
+    subject: string
+    label: string
+    questionIds: string[]
+    yearsUsed: number[]
+    singleYearWarning?: boolean
+  }[]
+  questionIds: string[]
+  yearsUsed?: number[]
+  diagramQuestionCount?: number
+  responses?: Record<string, unknown>
+  studentQuestions: Array<Record<string, unknown> & { id: string; options: { label: string }[]; questionType: string }>
+  _serverAnswers: Record<
+    string,
+    | { kind: string; values?: string[]; value?: string }
+    | {
+        answer: { kind: string; values?: string[]; value?: string } | null
+        answerStatus?: string
+        answerSource?: string
+      }
+    | null
+  >
+}
+
+export function persistSessionLocal(session: PyqSessionRecord) {
+  const dir = sessionDir()
+  try {
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, `${session.examSessionId}.json`), JSON.stringify(session), 'utf8')
+  } catch (err) {
+    // Production must rely on Firestore when the local FS is unavailable.
+    if ((err as NodeJS.ErrnoException)?.code === 'EROFS') return
+    throw err
+  }
+}
+
+export function toClientSession(session: PyqSessionRecord) {
+  const { _serverAnswers: _, ...client } = session
+  return client
+}
+
 export function buildMixedSession(input: {
   count: number
   years?: number[]
@@ -269,21 +404,54 @@ export function buildMixedSession(input: {
   chemistry?: number
   mathematics?: number
   seed?: string
+  exam?: string
+  ownerUid?: string | null
+  catalogOrder?: Array<{ id: string; name: string; questionsCount?: number }>
+  sectionOrder?: SectionSpec[]
 }) {
+  const exam = normalizeExamCode(input.exam || 'JEE_ADVANCED')
   const seed = input.seed || randomBytes(8).toString('hex')
+  const sessionId = `pyq-mixed-${seed}`
+  // Idempotent Start: return existing ACTIVE session for same seed
+  const existing = loadSession(sessionId)
+  if (existing && existing.status !== 'SUBMITTED') {
+    return toClientSession(existing as PyqSessionRecord)
+  }
+
   const rand = mulberry32(seedInt(seed))
-  let pool = loadPyqBank().filter(isBankEligible)
+  let pool = loadPyqBank(exam).filter(isBankEligible)
   if (input.years?.length) {
     pool = pool.filter((q) => input.years!.includes(q.year))
   }
 
-  const selected = pickMixedQuestions(pool, input, rand)
+  const sectionOrder =
+    input.sectionOrder ||
+    (input.physics != null || input.chemistry != null || input.mathematics != null
+      ? buildPcmSectionOrder({
+          physics: input.physics,
+          chemistry: input.chemistry,
+          mathematics: input.mathematics,
+          catalogOrder: input.catalogOrder,
+        })
+      : null)
 
-  const sessionId = `pyq-mixed-${seed}`
-  const serverAnswers: Record<
-    string,
-    { answer: BankQuestion['answer']; answerStatus: string; answerSource?: string }
-  > = {}
+  let selected: BankQuestion[]
+  let sections: PyqSessionRecord['sections'] = undefined
+
+  if (sectionOrder?.length) {
+    const total = sectionOrder.reduce((s, x) => s + x.count, 0)
+    if (total !== input.count) {
+      throw Object.assign(new Error('Subject counts must equal count'), { code: 'INVALID_COUNTS' })
+    }
+    const picked = pickSectionQuestions(pool, sectionOrder, rand)
+    const byId = new Map(pool.map((q) => [q.id, q]))
+    selected = picked.questionIds.map((id) => byId.get(id)!).filter(Boolean)
+    sections = picked.sections
+  } else {
+    selected = pickMixedQuestions(pool, input, rand)
+  }
+
+  const serverAnswers: PyqSessionRecord['_serverAnswers'] = {}
   for (const q of selected) {
     serverAnswers[q.id] = {
       answer: q.answer,
@@ -292,51 +460,210 @@ export function buildMixedSession(input: {
     }
   }
 
-  const diagramCount = selected.filter(hasCleanDiagram).length
-
-  const session = {
+  const now = new Date().toISOString()
+  const session: PyqSessionRecord = {
     examSessionId: sessionId,
-    exam: 'JEE_ADVANCED' as const,
-    mode: 'MIXED_PYQ' as const,
-    generatedAt: new Date().toISOString(),
+    exam,
+    mode: 'MIXED_PYQ',
+    status: 'ACTIVE',
+    ownerUid: input.ownerUid ?? null,
+    generatedAt: now,
+    updatedAt: now,
     seed,
-    config: input,
+    config: { ...input, exam },
+    sectionIds: sections?.map((s) => s.id),
+    sections,
     questionIds: selected.map((q) => q.id),
     yearsUsed: [...new Set(selected.map((q) => q.year))].sort((a, b) => a - b),
-    diagramQuestionCount: diagramCount,
+    diagramQuestionCount: selected.filter(hasCleanDiagram).length,
+    responses: {},
     studentQuestions: selected.map((q, i) => ({
       sessionOrder: i,
       ...stripAnswers(q),
       sourceType: 'PYQ' as const,
-      exam: 'JEE_ADVANCED' as const,
+      exam,
     })),
     _serverAnswers: serverAnswers,
   }
 
-  mkdirSync(SESSION_DIR, { recursive: true })
-  writeFileSync(path.join(SESSION_DIR, `${sessionId}.json`), JSON.stringify(session), 'utf8')
-
-  const { _serverAnswers: _, ...client } = session
-  return client
+  persistSessionLocal(session)
+  return toClientSession(session)
 }
 
-export function buildOriginalSession(year: number, paper: number) {
-  const pool = loadPyqBank()
-    .filter((q) => q.year === year && q.paper === paper && isBankEligible(q))
-    .sort((a, b) => a.questionNumber - b.questionNumber)
+/** Normalize session labels for JEE Main (e.g. "22 Jan" ↔ "22jan"). */
+export function normalizeSessionKey(raw: string | null | undefined): string {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+}
 
-  if (!pool.length) {
-    throw Object.assign(new Error(`No verified PYQs for ${year} paper ${paper}`), {
-      code: 'INSUFFICIENT_POOL',
+/** Session date from bank row — prefers source.sessionDate, else id slug. */
+export function sessionDateFromQuestion(q: BankQuestion): string {
+  const fromSource = String((q.source as { sessionDate?: string } | undefined)?.sessionDate || '').trim()
+  if (fromSource) return fromSource
+  const m = String(q.id || '').match(/:s\d+-([^:]+):/i)
+  if (!m) return ''
+  // Expand "22jan" → "22 Jan" for display when only id is available
+  const slug = m[1]
+  const parts = slug.match(/^(\d+)([a-z]+)$/i)
+  if (!parts) return slug
+  return `${parts[1]} ${parts[2].slice(0, 1).toUpperCase()}${parts[2].slice(1).toLowerCase()}`
+}
+
+export type OriginalSessionMeta = {
+  year: number
+  paper: number
+  sessionDate: string
+  label: string
+  /** Archive total (reference) — includes figure-held rows. */
+  questionCount: number
+  archiveCount: number
+  /** Questions that can actually be launched (ready + no blocking image issues). */
+  launchableCount: number
+  /** True only when every archived question in the shift is launchable. */
+  launchable: boolean
+}
+
+/** List one-session originals in the archive bank (full paper fidelity + launch gate). */
+export function listOriginalSessions(opts?: {
+  exam?: string
+  year?: number
+}): OriginalSessionMeta[] {
+  const exam = normalizeExamCode(opts?.exam || 'JEE_ADVANCED')
+  const bank = loadPyqBank(exam).filter((q) => isOriginalArchiveEligible(q))
+  const byKey = new Map<
+    string,
+    OriginalSessionMeta & { _launchable: number }
+  >()
+
+  for (const q of bank) {
+    if (opts?.year != null && q.year !== opts.year) continue
+    const sessionDate =
+      exam === 'JEE_MAIN' ? sessionDateFromQuestion(q) : ''
+    // Advanced: paper alone defines the paper; Main: year+shift+sessionDate
+    const key =
+      exam === 'JEE_MAIN'
+        ? `${q.year}|s${q.paper}|${normalizeSessionKey(sessionDate)}`
+        : `${q.year}|p${q.paper}`
+    const existing = byKey.get(key)
+    const canLaunch = isBankEligible(q)
+    if (existing) {
+      existing.questionCount += 1
+      existing.archiveCount += 1
+      if (canLaunch) existing._launchable += 1
+      existing.launchableCount = existing._launchable
+      existing.launchable =
+        existing.archiveCount > 0 && existing._launchable === existing.archiveCount
+      continue
+    }
+    const label =
+      exam === 'JEE_MAIN'
+        ? `${q.year} · Shift ${q.paper} · ${sessionDate || 'session'}`
+        : `${q.year} · Paper ${q.paper}`
+    byKey.set(key, {
+      year: q.year,
+      paper: q.paper,
+      sessionDate: sessionDate || '',
+      label,
+      questionCount: 1,
+      archiveCount: 1,
+      launchableCount: canLaunch ? 1 : 0,
+      launchable: canLaunch,
+      _launchable: canLaunch ? 1 : 0,
     })
   }
 
-  const seed = `${year}-p${paper}`
+  return [...byKey.values()]
+    .map(({ _launchable: _, ...rest }) => rest)
+    .sort((a, b) => {
+      if (a.year !== b.year) return b.year - a.year
+      if (a.paper !== b.paper) return a.paper - b.paper
+      return String(a.sessionDate).localeCompare(String(b.sessionDate))
+    })
+}
+
+export function buildOriginalSession(
+  year: number,
+  paper: number,
+  opts?: { exam?: string; ownerUid?: string | null; sessionDate?: string | null },
+) {
+  const exam = normalizeExamCode(opts?.exam || 'JEE_ADVANCED')
+  const wantSession = normalizeSessionKey(opts?.sessionDate)
+
+  if (exam === 'JEE_MAIN' && !wantSession) {
+    const available = listOriginalSessions({ exam, year }).filter((s) => s.paper === paper)
+    throw Object.assign(
+      new Error(
+        available.length
+          ? `sessionDate required for JEE Main. Available: ${available.map((s) => s.sessionDate).join(', ')}`
+          : `No verified JEE Main sessions for ${year} shift ${paper}`,
+      ),
+      { code: available.length ? 'SESSION_REQUIRED' : 'INSUFFICIENT_POOL', available },
+    )
+  }
+
+  const archivePool = loadPyqBank(exam)
+    .filter((q) => {
+      if (q.year !== year || q.paper !== paper || !isOriginalArchiveEligible(q)) return false
+      if (exam !== 'JEE_MAIN') return true
+      return normalizeSessionKey(sessionDateFromQuestion(q)) === wantSession
+    })
+    .sort((a, b) => a.questionNumber - b.questionNumber)
+
+  if (!archivePool.length) {
+    throw Object.assign(
+      new Error(
+        exam === 'JEE_MAIN'
+          ? `No verified PYQs for ${year} shift ${paper} · ${opts?.sessionDate}`
+          : `No verified PYQs for ${year} paper ${paper}`,
+      ),
+      { code: 'INSUFFICIENT_POOL' },
+    )
+  }
+
+  const launchablePool = archivePool.filter((q) => isBankEligible(q))
+  // Only offer a complete Original Paper when every archived question is usable.
+  // Preserve the selected shift's full question ID set (no partial papers).
+  if (launchablePool.length !== archivePool.length) {
+    throw Object.assign(
+      new Error(
+        exam === 'JEE_MAIN'
+          ? `Original paper incomplete for ${year} shift ${paper} · ${opts?.sessionDate}: ${launchablePool.length}/${archivePool.length} launchable (held images)`
+          : `Original paper incomplete for ${year} paper ${paper}: ${launchablePool.length}/${archivePool.length} launchable`,
+      ),
+      {
+        code: 'INCOMPLETE_PAPER',
+        archiveCount: archivePool.length,
+        launchableCount: launchablePool.length,
+        available: listOriginalSessions({ exam, year }).filter((s) => s.paper === paper),
+      },
+    )
+  }
+
+  const pool = archivePool
+
+  const sessionSlug =
+    exam === 'JEE_MAIN' ? wantSession || 'session' : `p${paper}`
+  const seed =
+    exam === 'JEE_MAIN'
+      ? `${exam}-${year}-s${paper}-${sessionSlug}`
+      : `${exam}-${year}-p${paper}`
   const sessionId = `pyq-original-${seed}`
-  const serverAnswers: Record<
-    string,
-    { answer: BankQuestion['answer']; answerStatus: string; answerSource?: string }
-  > = {}
+  const existing = loadSession(sessionId)
+  if (existing && existing.status !== 'SUBMITTED') {
+    // Reject stale oversized Main sessions that ignored sessionDate
+    if (
+      exam === 'JEE_MAIN' &&
+      Array.isArray(existing.questionIds) &&
+      existing.questionIds.length !== pool.length
+    ) {
+      // fall through and rebuild
+    } else {
+      return toClientSession(existing as PyqSessionRecord)
+    }
+  }
+
+  const serverAnswers: PyqSessionRecord['_serverAnswers'] = {}
   for (const q of pool) {
     serverAnswers[q.id] = {
       answer: q.answer,
@@ -345,47 +672,62 @@ export function buildOriginalSession(year: number, paper: number) {
     }
   }
 
-  const session = {
+  const now = new Date().toISOString()
+  const sessionDate =
+    exam === 'JEE_MAIN' ? sessionDateFromQuestion(pool[0]) || String(opts?.sessionDate || '') : ''
+  const session: PyqSessionRecord = {
     examSessionId: sessionId,
-    exam: 'JEE_ADVANCED' as const,
-    mode: 'ORIGINAL_PAPER' as const,
-    generatedAt: new Date().toISOString(),
+    exam,
+    mode: 'ORIGINAL_PAPER',
+    status: 'ACTIVE',
+    ownerUid: opts?.ownerUid ?? null,
+    generatedAt: now,
+    updatedAt: now,
     seed,
-    config: { year, paper },
+    config: { year, paper, exam, sessionDate: sessionDate || undefined },
     questionIds: pool.map((q) => q.id),
     yearsUsed: [year],
+    responses: {},
     studentQuestions: pool.map((q, i) => ({
       sessionOrder: i,
       ...stripAnswers(q),
       sourceType: 'PYQ' as const,
-      exam: 'JEE_ADVANCED' as const,
+      exam,
     })),
     _serverAnswers: serverAnswers,
   }
 
-  mkdirSync(SESSION_DIR, { recursive: true })
-  writeFileSync(path.join(SESSION_DIR, `${sessionId}.json`), JSON.stringify(session), 'utf8')
-  const { _serverAnswers: _, ...client } = session
-  return client
+  persistSessionLocal(session)
+  return toClientSession(session)
 }
 
-export function loadSession(sessionId: string) {
-  const p = path.join(SESSION_DIR, `${sessionId}.json`)
+export function loadSession(sessionId: string): PyqSessionRecord | null {
+  const p = path.join(sessionDir(), `${sessionId}.json`)
   if (!existsSync(p)) return null
-  return JSON.parse(readFileSync(p, 'utf8')) as {
-    examSessionId: string
-    studentQuestions: { id: string; options: { label: string }[]; questionType: string }[]
-    _serverAnswers: Record<
-      string,
-      | { kind: string; values?: string[]; value?: string }
-      | {
-          answer: { kind: string; values?: string[]; value?: string } | null
-          answerStatus?: string
-          answerSource?: string
-        }
-      | null
-    >
+  return JSON.parse(readFileSync(p, 'utf8')) as PyqSessionRecord
+}
+
+export function saveSessionResponses(
+  sessionId: string,
+  responses: Record<string, unknown>,
+  ownerUid?: string | null,
+) {
+  const session = loadSession(sessionId)
+  if (!session) {
+    throw Object.assign(new Error('Session not found'), { code: 'NOT_FOUND' })
   }
+  if (session.ownerUid) {
+    if (!ownerUid || session.ownerUid !== ownerUid) {
+      throw Object.assign(new Error('Forbidden'), { code: 'FORBIDDEN' })
+    }
+  }
+  if (session.status === 'SUBMITTED') {
+    throw Object.assign(new Error('Session already submitted'), { code: 'ALREADY_SUBMITTED' })
+  }
+  session.responses = { ...(session.responses || {}), ...responses }
+  session.updatedAt = new Date().toISOString()
+  persistSessionLocal(session)
+  return toClientSession(session)
 }
 
 function unwrapServerAnswer(
@@ -447,5 +789,9 @@ export function scoreSession(
 
   // Default JEE-style until year-specific schemes are loaded
   const score = correct * 4 - incorrect
+  session.status = 'SUBMITTED'
+  session.responses = answers as Record<string, unknown>
+  session.updatedAt = new Date().toISOString()
+  persistSessionLocal(session as PyqSessionRecord)
   return { score, correct, incorrect, unanswered, details }
 }

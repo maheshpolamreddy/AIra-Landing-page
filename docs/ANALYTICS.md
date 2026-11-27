@@ -1,4 +1,4 @@
-# AIra Firebase Analytics
+# AIrax Firebase Analytics
 
 Shared GA4 property via measurement ID `G-9FT49STZ0P` (Firebase project `aira-landingpage`).
 

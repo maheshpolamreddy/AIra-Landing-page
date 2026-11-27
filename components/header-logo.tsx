@@ -5,7 +5,7 @@ import { BRAND } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 /**
- * Header brand lockup: official AIra mark + Aɪra wordmark.
+ * Header brand lockup: official AIrax mark + Aɪrax wordmark.
  */
 export function HeaderLogo({
   className,

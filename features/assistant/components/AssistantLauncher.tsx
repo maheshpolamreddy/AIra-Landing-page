@@ -30,7 +30,7 @@ export const AssistantLauncher = forwardRef<HTMLButtonElement, LauncherProps>(
               <span className="absolute inset-0 rounded-full bg-emerald-400/70 motion-safe:animate-ping" />
               <span className="relative size-2 rounded-full bg-emerald-500" />
             </span>
-            <span className="leading-snug">AIra Assistant — Ask anything</span>
+            <span className="leading-snug">AIrax Assistant — Ask anything</span>
             <button
               type="button"
               onClick={onDismissTip}
@@ -50,8 +50,8 @@ export const AssistantLauncher = forwardRef<HTMLButtonElement, LauncherProps>(
           onClick={onToggle}
           aria-expanded={open}
           aria-controls="aira-assistant-panel"
-          aria-label={open ? 'Close AIra Assistant' : 'Open AIra Assistant'}
-          title="AIra Assistant"
+          aria-label={open ? 'Close AIrax Assistant' : 'Open AIrax Assistant'}
+          title="AIrax Assistant"
           className={cn(
             'pointer-events-auto relative flex size-14 items-center justify-center rounded-full border border-border bg-card shadow-[var(--shadow-lg)] transition-transform',
             'hover:scale-[1.04] active:scale-[0.97]',

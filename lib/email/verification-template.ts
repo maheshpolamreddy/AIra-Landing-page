@@ -6,10 +6,10 @@ import {
   wrapEmailShell,
 } from '@/lib/email/email-shell'
 
-export const VERIFICATION_EMAIL_SUBJECT = 'Verify your email for AIra'
+export const VERIFICATION_EMAIL_SUBJECT = 'Verify your email for AIrax'
 
 const PREHEADER =
-  'Confirm your email address to activate your AIra account and start learning.'
+  'Confirm your email address to activate your AIrax account and start learning.'
 
 export type VerificationTemplateInput = {
   name: string

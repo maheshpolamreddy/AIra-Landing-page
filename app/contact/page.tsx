@@ -6,8 +6,8 @@ import { CTAS } from '@/lib/site'
 import { ContactForm } from '@/components/contact-form'
 
 export const metadata: Metadata = {
-  title: 'Contact — Aɪra',
-  description: 'Book a demo or talk to our team about Aɪra for students, professionals, and schools.',
+  title: 'Contact — Aɪrax',
+  description: 'Book a demo or talk to our team about Aɪrax for students, professionals, and schools.',
 }
 
 export default function ContactPage() {
